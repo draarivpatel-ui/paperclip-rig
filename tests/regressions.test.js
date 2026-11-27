@@ -82,6 +82,40 @@ test('exportCssSprites cannot be broken out of by a hostile url or prefix', () =
   assert.ok(!/pre[^a-z0-9_-]*-a /.test(css) === false || css.includes('-a {'), css);
 });
 
+test('createGrid rejects fractional, negative and oversized dimensions before allocation', () => {
+  for (const dims of [[1.5, 2], [-1, 2], [NaN, 2], [Infinity, 2], [4097, 1]]) {
+    assert.throws(() => E.createGrid(dims[0], dims[1]), RangeError, dims.join('x'));
+  }
+  assert.equal(E.createGrid(4096, 4096).data.length, 4096 * 4096);
+});
+
+test('exportSpriteSheetSvg validates palette colours instead of emitting attribute injection', () => {
+  const g = E.createGrid(1, 1, 0);
+  assert.throws(() => E.exportSpriteSheetSvg([g], ['#000000"/><script>alert(1)</script><rect x="'], { scale: 1, columns: 1 }), RangeError);
+  assert.throws(() => E.exportSpriteSheetSvg([g], ['red'], { scale: 1, columns: 1 }), RangeError);
+  const safe = E.exportSpriteSheetSvg([g], ['#000000'], { scale: 1, columns: 1 });
+  assert.ok(!safe.includes('<script>'));
+  assert.ok(safe.includes('fill="#000000"'));
+});
+
+test('sprite sheet exports reject empty, non uniform or malformed frames cleanly', () => {
+  const a = E.createGrid(2, 2, 0);
+  const b = E.createGrid(3, 2, 0);
+  assert.throws(() => E.buildSpriteSheetGrid([], 1), RangeError);
+  assert.throws(() => E.exportSpriteSheetSvg([], ['#000000']), RangeError);
+  assert.throws(() => E.buildSpriteSheetGrid([a, b], 1), RangeError);
+  assert.throws(() => E.exportSpriteSheetSvg([a, b], ['#000000']), RangeError);
+  assert.throws(() => E.buildSpriteSheetGrid([{ width: 2, height: 2, data: new Int16Array(3) }], 1), RangeError);
+  assert.equal(E.buildSpriteSheetGrid([a], 0).width, 2);
+});
+
+test('exportSpriteSheetSvg rejects non finite and absurd scale values', () => {
+  const g = E.createGrid(1, 1, 0);
+  for (const scale of [0, -1, NaN, Infinity, 129]) {
+    assert.throws(() => E.exportSpriteSheetSvg([g], ['#000000'], { scale }), RangeError, String(scale));
+  }
+});
+
 test('vectorAssetToSvg escapes injected markup in names and descriptions', () => {
   const svg = A.vectorAssetToSvg({
     viewBox: 120,

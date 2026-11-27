@@ -1275,7 +1275,22 @@
   /* Pixel grids and drawing primitives                                  */
   /* ------------------------------------------------------------------ */
 
+  var MAX_GRID_DIMENSION = 4096;
+  var MAX_GRID_PIXELS = 4096 * 4096;
+
+  function validGridDimension(value, name) {
+    if (!Number.isInteger(value) || value < 0 || value > MAX_GRID_DIMENSION) {
+      throw new RangeError(name + ' must be an integer between 0 and ' + MAX_GRID_DIMENSION);
+    }
+    return value;
+  }
+
   function createGrid(width, height, fill) {
+    validGridDimension(width, 'grid width');
+    validGridDimension(height, 'grid height');
+    if (width * height > MAX_GRID_PIXELS) {
+      throw new RangeError('grid dimensions exceed the pixel allocation limit');
+    }
     var data = new Int16Array(width * height);
     data.fill(fill === undefined ? TRANSPARENT : fill);
     return { width: width, height: height, data: data };
@@ -1658,12 +1673,34 @@
     return out;
   }
 
+  function validateUniformSpriteFrames(frames) {
+    if (!Array.isArray(frames) || frames.length === 0) {
+      throw new RangeError('sprite sheet export needs at least one frame');
+    }
+    var fw = frames[0] && frames[0].width;
+    var fh = frames[0] && frames[0].height;
+    validGridDimension(fw, 'frame width');
+    validGridDimension(fh, 'frame height');
+    if (fw < 1 || fh < 1) { throw new RangeError('sprite frames must be non-empty'); }
+    frames.forEach(function (f, i) {
+      if (!f || f.width !== fw || f.height !== fh) {
+        throw new RangeError('sprite sheet frames must share one uniform size');
+      }
+      if (!f.data || f.data.length !== fw * fh) {
+        throw new RangeError('sprite frame ' + i + ' data length does not match its dimensions');
+      }
+    });
+    return { width: fw, height: fh };
+  }
+
   /** Lay frames out in a grid of columns, returning one indexed grid. */
   function buildSpriteSheetGrid(frames, columns) {
+    var dims = validateUniformSpriteFrames(frames);
+    var fw = dims.width;
+    var fh = dims.height;
     var cols = Math.max(1, Math.min(columns, frames.length));
+    if (!Number.isInteger(cols)) { throw new RangeError('columns must be a positive integer'); }
     var rows = Math.ceil(frames.length / cols);
-    var fw = frames[0].width;
-    var fh = frames[0].height;
     var sheet = createGrid(fw * cols, fh * rows, TRANSPARENT);
     frames.forEach(function (f, i) {
       var ox = (i % cols) * fw;
@@ -1792,8 +1829,17 @@
     return encodePngRgba(img.width, img.height, img.data);
   }
 
+  function normalizedSvgPalette(colorsHex) {
+    if (!Array.isArray(colorsHex)) { throw new TypeError('palette must be an array of hex colours'); }
+    return colorsHex.map(function (hex) {
+      var rgb = hexToRgb(hex);
+      return rgbToHex(rgb);
+    });
+  }
+
   /** SVG for one grid. Horizontal runs of one colour merge into a single rect. */
   function gridToSvgRects(grid, colorsHex, offsetX, offsetY) {
+    var palette = normalizedSvgPalette(colorsHex);
     var out = '';
     for (var y = 0; y < grid.height; y += 1) {
       var x = 0;
@@ -1803,10 +1849,13 @@
           x += 1;
           continue;
         }
+        if (!Number.isInteger(v) || v < 0 || v >= palette.length) {
+          throw new RangeError('grid references a palette index missing from the SVG export palette');
+        }
         var run = 1;
         while (x + run < grid.width && grid.data[y * grid.width + x + run] === v) { run += 1; }
         out += '<rect x="' + (offsetX + x) + '" y="' + (offsetY + y) + '" width="' + run +
-          '" height="1" fill="' + colorsHex[v] + '"/>';
+          '" height="1" fill="' + palette[v] + '"/>';
         x += run;
       }
     }
@@ -1815,12 +1864,18 @@
 
   /** A sprite sheet as one SVG, frames in a grid of columns. */
   function exportSpriteSheetSvg(frames, colorsHex, options) {
+    var dims = validateUniformSpriteFrames(frames);
+    var fw = dims.width;
+    var fh = dims.height;
+    normalizedSvgPalette(colorsHex);
     var opts = options || {};
     var scale = opts.scale === undefined ? 8 : opts.scale;
+    if (!Number.isFinite(scale) || scale <= 0 || scale > 128) {
+      throw new RangeError('SVG sprite sheet scale must be finite and between 0 and 128');
+    }
     var cols = Math.max(1, Math.min(opts.columns === undefined ? frames.length : opts.columns, frames.length));
+    if (!Number.isInteger(cols)) { throw new RangeError('columns must be a positive integer'); }
     var rows = Math.ceil(frames.length / cols);
-    var fw = frames[0].width;
-    var fh = frames[0].height;
     var body = '';
     frames.forEach(function (f, i) {
       body += gridToSvgRects(f, colorsHex, (i % cols) * fw, Math.floor(i / cols) * fh);
