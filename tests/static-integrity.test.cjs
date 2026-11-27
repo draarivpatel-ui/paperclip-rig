@@ -114,4 +114,9 @@ test('static markup, aria references, assets, print rules, focus rules, and offl
     .join('\n') + '\n' + htmlFiles.map((file) => inlineStyles(fs.readFileSync(file, 'utf8'))).join('\n');
   assert.match(cssText, /@media\s+print\b/i, 'missing print stylesheet');
   assert.match(cssText, /:focus-visible\b/, 'missing keyboard focus-visible rule');
+
+  const indexHtml = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  assert.match(indexHtml, /http-equiv="Content-Security-Policy"/i, 'missing Content-Security-Policy meta');
+  assert.match(indexHtml, /script-src 'self'/i, 'CSP must lock scripts to same origin');
+  assert.match(indexHtml, /object-src 'none'/i, 'CSP must disable object embeds');
 });
