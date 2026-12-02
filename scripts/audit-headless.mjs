@@ -35,13 +35,26 @@ const screensDir = args.includes('--screens-dir') ? args[args.indexOf('--screens
 
 function findChromium() {
   const candidates = [process.env.CHROME_PATH].filter(Boolean);
-  const cache = path.join(os.homedir(), 'Library/Caches/ms-playwright');
-  try {
-    for (const dir of fs.readdirSync(cache)) {
-      candidates.push(path.join(cache, dir, 'chrome-headless-shell-mac-arm64/chrome-headless-shell'));
-      candidates.push(path.join(cache, dir, 'chrome-mac/Chromium.app/Contents/MacOS/Chromium'));
-    }
-  } catch { /* no playwright cache */ }
+  candidates.push(
+    '/usr/bin/chromium',
+    '/usr/bin/chromium-browser',
+    '/usr/bin/google-chrome',
+    '/usr/bin/google-chrome-stable',
+    '/opt/google/chrome/chrome'
+  );
+  for (const cache of [
+    path.join(os.homedir(), '.cache', 'ms-playwright'),
+    path.join(os.homedir(), 'Library', 'Caches', 'ms-playwright'),
+  ]) {
+    try {
+      for (const dir of fs.readdirSync(cache)) {
+        candidates.push(path.join(cache, dir, 'chrome-headless-shell-linux64/chrome-headless-shell'));
+        candidates.push(path.join(cache, dir, 'chrome-linux64/chrome'));
+        candidates.push(path.join(cache, dir, 'chrome-headless-shell-mac-arm64/chrome-headless-shell'));
+        candidates.push(path.join(cache, dir, 'chrome-mac/Chromium.app/Contents/MacOS/Chromium'));
+      }
+    } catch { /* no playwright cache */ }
+  }
   try {
     for (const app of fs.readdirSync('/Applications')) {
       if (/chrome/i.test(app) && app.endsWith('.app')) {
