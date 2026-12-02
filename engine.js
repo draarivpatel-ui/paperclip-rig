@@ -1229,7 +1229,27 @@
   }
 
   function cssIdent(name) {
-    var id = String(name).toLowerCase().replace(/[^a-z0-9_-]+/g, '-').replace(/^-+|-+$/g, '');
+    var raw = String(name).toLowerCase();
+    var parts = [];
+    var pendingDashes = 0;
+    var inInvalidRun = false;
+    for (var i = 0; i < raw.length; i += 1) {
+      var code = raw.charCodeAt(i);
+      var valid = (code >= 97 && code <= 122) || (code >= 48 && code <= 57) || code === 95;
+      if (valid) {
+        if (parts.length > 0 && pendingDashes > 0) { parts.push('-'.repeat(pendingDashes)); }
+        pendingDashes = 0;
+        inInvalidRun = false;
+        parts.push(raw[i]);
+      } else if (code === 45) {
+        pendingDashes += 1;
+        inInvalidRun = false;
+      } else if (!inInvalidRun) {
+        pendingDashes += 1;
+        inInvalidRun = true;
+      }
+    }
+    var id = parts.join('');
     if (id === '' || /^[0-9]/.test(id)) { id = 's-' + id; }
     return id;
   }
