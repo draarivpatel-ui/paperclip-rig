@@ -37,10 +37,7 @@ function findChromium() {
   const candidates = [process.env.CHROME_PATH].filter(Boolean);
   candidates.push(
     '/usr/bin/chromium',
-    '/usr/bin/chromium-browser',
-    '/usr/bin/google-chrome',
-    '/usr/bin/google-chrome-stable',
-    '/opt/google/chrome/chrome'
+    '/usr/bin/chromium-browser'
   );
   for (const cache of [
     path.join(os.homedir(), '.cache', 'ms-playwright'),

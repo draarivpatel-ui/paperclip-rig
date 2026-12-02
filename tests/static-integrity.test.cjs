@@ -119,4 +119,5 @@ test('static markup, aria references, assets, print rules, focus rules, and offl
   assert.match(indexHtml, /http-equiv="Content-Security-Policy"/i, 'missing Content-Security-Policy meta');
   assert.match(indexHtml, /script-src 'self'/i, 'CSP must lock scripts to same origin');
   assert.match(indexHtml, /object-src 'none'/i, 'CSP must disable object embeds');
+  assert.doesNotMatch(indexHtml, /frame-ancestors/i, 'meta CSP must not use frame-ancestors because browsers ignore it there');
 });
