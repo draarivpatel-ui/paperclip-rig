@@ -820,6 +820,15 @@ test('CSS sprite export writes one rule per frame with negative offsets', () => 
   assert.ok(E.exportCssSprites(atlas, 'x.png').includes('.sprite {'));
 });
 
+test('CSS sprite identifier sanitization stays fast on long hyphen runs', () => {
+  const atlas = sampleAtlas();
+  const prefix = 'pre' + '-'.repeat(50000) + 'x';
+  const start = Date.now();
+  const css = E.exportCssSprites(atlas, 'sheet.png', prefix);
+  assert.ok(css.includes('-idle-01 { width:'));
+  assert.ok(Date.now() - start < 1000, 'hyphen-run sanitization took ' + (Date.now() - start) + 'ms');
+});
+
 test('seededRandom is reproducible, bounded and seed sensitive', () => {
   const a = E.seededRandom(7);
   const b = E.seededRandom(7);
