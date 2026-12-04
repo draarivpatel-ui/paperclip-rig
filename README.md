@@ -2,7 +2,8 @@
 
 Paperclip Rig is an open source browser workbench for vector outlines, indexed pixel sprites, and packed texture atlases. It runs from static files with zero runtime dependencies and no build step.
 
-Live workbench: https://aariv.xyz/paperclip-rig/
+**Live workbench:** [https://aariv.xyz/paperclip-rig/](https://aariv.xyz/paperclip-rig/)
+**Devpost judge brief:** [DEVPOST_SUBMISSION.md](DEVPOST_SUBMISSION.md)
 
 ## Scope first
 

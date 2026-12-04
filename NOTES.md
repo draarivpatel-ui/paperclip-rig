@@ -4,7 +4,7 @@
 
 `paperclip-rig` (`Paperclip Vector & Sprite Rig`) is an open source browser workbench for editing cubic Bezier paths, simplifying contours with Ramer-Douglas-Peucker, painting multi-frame indexed pixel sprites with OKLab lightness-ranked palette swapping, and packing frames into texture atlases with the MaxRects Best Short Side Fit heuristic.
 
-Live page: https://aariv.me/paperclip-rig/
+Live page: https://aariv.xyz/paperclip-rig/
 
 ## Hack Club Paperclip disclosure
 
