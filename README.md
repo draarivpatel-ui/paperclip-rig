@@ -44,6 +44,7 @@ Ten layered SVG vector specimens and eight indexed pixel sprites live in [assets
 - [assets/lab-app.js](assets/lab-app.js): Controller wiring the lab charts, comparator table, proof brief, and hash codec.
 - The files in `tests/`: Node test suite (`node:test`) covering engine maths, PNG encoding, asset generation, lab correctness and hostile-input handling, and DOM controller interactions.
 - [scripts/audit-headless.mjs](scripts/audit-headless.mjs): Zero-dependency headless Chromium audit driving the page over raw CDP at two viewports.
+- [scripts/og-preview.mjs](scripts/og-preview.mjs): Renders the 1200 by 630 social preview card ([docs/og-preview.png](docs/og-preview.png)) with headless Chrome; re-running it reproduces the same bytes.
 
 ## Run and test locally
 
