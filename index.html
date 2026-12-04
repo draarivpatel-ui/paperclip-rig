@@ -46,13 +46,30 @@
     <section class="hero" id="top" aria-labelledby="hero-title">
       <div class="hero-copy">
         <h1 id="hero-title"><span class="sentence"><span class="word">Rig</span> <span class="word">the</span> <span class="word">outline.</span></span> <span class="sentence"><span class="word">Pack</span> <span class="word">the</span> <span class="word">sheet.</span></span></h1>
+        <p class="problem-statement">Indie artists and engine integrators hurt when vector simplification, palette remapping and sprite packing hide their tradeoffs; Paperclip Rig computes measured drift, perceptual colour order and verified atlas efficiency directly in the browser.</p>
         <div class="cta-row">
+          <button type="button" class="btn btn-primary" id="btn-judge-demo">Run 30s Judge Demo</button>
           <a class="btn btn-primary" href="#pixel">
             <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
             <span>Try the pixel bench</span>
           </a>
           <a class="btn btn-quiet" href="engine.js">Read the engine</a>
         </div>
+        <aside class="judge-proof" aria-live="polite" aria-atomic="true" aria-labelledby="judge-proof-title">
+          <div class="judge-proof-head">
+            <h2 id="judge-proof-title">Live proof card</h2>
+            <strong class="judge-verdict" id="judge-verdict">Waiting to run</strong>
+          </div>
+          <p class="judge-summary" id="judge-summary">Press the button to compute the vector and atlas proof.</p>
+          <dl class="judge-metrics">
+            <div><dt>Vector nodes</dt><dd id="judge-metric-vector">idle</dd></div>
+            <div><dt>Worst drift</dt><dd id="judge-metric-drift">idle</dd></div>
+            <div><dt>Path size</dt><dd id="judge-metric-size">idle</dd></div>
+            <div><dt>Atlas sheet</dt><dd id="judge-metric-atlas">idle</dd></div>
+            <div><dt>Frames packed</dt><dd id="judge-metric-frames">idle</dd></div>
+            <div><dt>Overlap check</dt><dd id="judge-metric-overlap">idle</dd></div>
+          </dl>
+        </aside>
       </div>
 
       <figure class="plate" id="vector">

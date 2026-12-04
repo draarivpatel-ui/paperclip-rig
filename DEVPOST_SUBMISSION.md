@@ -9,6 +9,16 @@ Paperclip Rig is a zero-dependency browser workbench that lets you bend Bezier o
 - Live Demo URL: https://aariv.xyz/paperclip-rig/
 - Repo URL: https://github.com/draarivpatel-ui/paperclip-rig
 
+## 30-second Judge Demo Script
+
+0:00 to 0:06 - Open the live workbench and press **Run 30s Judge Demo** above the fold. Read the problem frame: artists and integrators hurt when simplification, palette and packing tradeoffs stay hidden.
+
+0:06 to 0:18 - Read the live proof card. It computes the real Ginkgo blade simplification and packs every real sprite frame with the shipping MaxRects engine, then reports nodes kept, worst drift, path size change, sheet size, frames packed and overlap validation.
+
+0:18 to 0:26 - Point out that none of the numbers are canned: the vector pass uses the same trace, Ramer-Douglas-Peucker simplification and cubic refit as the editor, while the atlas pass is checked for bounds and overlaps.
+
+0:26 to 0:30 - Drag one node on the plate or press Replay packing below to show that the interactive benches use the same engine. The full minute deep dive remains below.
+
 ## 60-second Judge Demo Script
 
 0:00 to 0:10 - Open the live workbench on the Vector bench. Drag an anchor or control handle on the Ginkgo leaf plate; the mirrored plate, curvature comb, trace and measurement ledger update immediately.
